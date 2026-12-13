@@ -1153,6 +1153,70 @@
     #halfSpeedToggleBtn[aria-pressed="true"] { background: var(--tungsten-soft); color: var(--tungsten); }
     .ai-tune .row.is-off { opacity: 0.45; }
 
+    /* ---------- Song from a YouTube link ---------- */
+    .tbtn.is-linked, .tbtn.is-linked:hover:not(:disabled) { color: var(--tungsten); }
+    .yt-field input { width: 100%; height: 38px; font-size: 13px; }
+    .yt-msg { min-height: 18px; margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--paper-3); }
+    .yt-msg.is-error { color: #FF8A80; }
+    .yt-note {
+      margin-top: 14px; padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--tungsten-soft);
+      color: var(--paper);
+      font-size: 12px; line-height: 1.5;
+    }
+    .yt-now {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-top: 14px; padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--console-2);
+      border: 1px solid var(--hair);
+    }
+    .yt-now > div { min-width: 0; flex: 1 1 220px; }
+    .yt-now strong { display: block; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .yt-now span { display: block; margin-top: 2px; font-size: 12px; color: var(--paper-3); }
+    .yt-recent { margin-top: 18px; }
+    .yt-recent h3 { font-size: 12.5px; font-weight: 600; color: var(--paper-2); margin-bottom: 4px; }
+    .yt-recent-row { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--hair); padding: 4px 0; }
+    .yt-recent-row:first-of-type { border-top: 0; }
+    .yt-recent-row .yt-use {
+      flex: 1; min-width: 0; height: 34px; justify-content: flex-start; gap: 10px;
+      background: transparent; color: var(--paper); padding: 0 6px;
+      font-weight: 500;
+    }
+    .yt-recent-row .yt-use:hover:not(:disabled) { background: rgba(255,255,255,0.05); }
+    .yt-recent-row .yt-use .i { color: var(--paper-3); }
+    .yt-recent-row .yt-use span { overflow: hidden; text-overflow: ellipsis; }
+
+    #ytDock {
+      position: fixed; left: 16px; top: 80px; z-index: 150;
+      width: 356px; max-width: calc(100vw - 16px);
+      display: none; flex-direction: column;
+      background: var(--console);
+      border: 1px solid var(--hair-2);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px -16px rgba(0,0,0,0.75), 0 2px 6px rgba(0,0,0,0.3);
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    #ytDock.open { display: flex; }
+    #ytDock.needs-tap { box-shadow: 0 0 0 2px var(--tungsten), 0 24px 60px -16px rgba(0,0,0,0.75); }
+    .yt-dock-hdr {
+      display: flex; align-items: center; gap: 2px;
+      height: 34px; padding: 0 3px 0 10px;
+      border-bottom: 1px solid var(--hair);
+      cursor: grab; touch-action: none;
+    }
+    .yt-dock-hdr.is-dragging { cursor: grabbing; }
+    .yt-live { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--paper-3); flex-shrink: 0; }
+    body.is-playing #ytDock .yt-live { background: var(--tally); box-shadow: 0 0 0 3px rgba(255,74,61,0.18); }
+    .yt-dock-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--paper-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ytPlayerSlot { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; background: #000; }
+    #ytPlayerSlot iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    #ytDockMsg { display: none; padding: 8px 10px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.45; color: var(--paper-2); }
+    #ytDockMsg.show { display: block; }
+    #ytDockMsg.is-error { color: #FF8A80; }
+
     /* =====================================================================
        RESPONSIVE
        ===================================================================== */
@@ -1333,6 +1397,8 @@
       <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
       <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
       <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
+      <symbol id="i-stream" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M16 3.5l3.5 3.5L16 10.5"/><path d="M19.5 7H8"/><path d="M8 13.5L4.5 17 8 20.5"/><path d="M4.5 17H16"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M8 3.5h8l-1.5 5 3 3.5h-11l3-3.5z"/></symbol>
       <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5"/></symbol>
       <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6.5A2.5 2.5 0 106.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1117.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 11-2.5 2.5V15zm0 0H9m0 0v2.5A2.5 2.5 0 116.5 15H9z"/></symbol>
@@ -1364,6 +1430,9 @@
         <span id="audioNameLbl">Demo Beat (120 BPM)</span>
         <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac">
       </label>
+      <button id="openYoutubeModalBtn" class="tbtn has-lbl" title="Play the song from a YouTube link instead of loading a file" aria-pressed="false">
+        <svg class="i"><use href="#i-stream"/></svg><span class="lbl">YouTube link</span>
+      </button>
       <label class="tbtn has-lbl" title="Load reference screenshots or instalyrics.zip for calibration">
         <svg class="i"><use href="#i-images"/></svg><span class="lbl lbl-opt">References</span>
         <input type="file" id="zipInput" accept=".zip,image/*" multiple>
@@ -1877,6 +1946,18 @@
   <div id="collisionBanner" role="status">Clips can't overlap</div>
   <div id="statusToast" role="status" aria-live="polite"></div>
 
+  <!-- YouTube player: stays on screen while a linked song is in use -->
+  <section id="ytDock" aria-label="YouTube player">
+    <div class="yt-dock-hdr" id="ytDockHdr" title="Drag to move the player">
+      <span class="yt-live" aria-hidden="true"></span>
+      <span class="yt-dock-title" id="ytDockTitle">YouTube</span>
+      <button id="ytDockMoveBtn" class="btn-sm btn-quiet btn-icon" title="Move the player to the other side" aria-label="Move the player to the other side"><svg class="i i-sm"><use href="#i-swap"/></svg></button>
+      <button id="ytDockStopBtn" class="btn-sm btn-quiet btn-icon" title="Stop using the YouTube song" aria-label="Stop using the YouTube song"><svg class="i i-sm"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="ytPlayerSlot"></div>
+    <div id="ytDockMsg" role="status" aria-live="polite"></div>
+  </section>
+
   <!-- ==================== SETTINGS ==================== -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-card" style="max-width:620px">
@@ -2033,6 +2114,38 @@
         <div class="inline">
           <button id="cancelPasteBtn" class="btn-quiet">Cancel</button>
           <button id="applyPasteBtn" class="btn-primary">Build clips</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SONG FROM A YOUTUBE LINK ==================== -->
+  <div id="youtubeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ytTitle">
+    <div class="modal-card" style="max-width:560px">
+      <div class="modal-hdr">
+        <div><h2 id="ytTitle">Play a song from YouTube</h2><p>Paste a link and the song plays in a small player. The timeline and the preview follow it, so there is nothing to download.</p></div>
+        <button id="closeYoutubeModalBtn" class="btn-quiet btn-icon" data-dismiss aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field yt-field"><span>YouTube link</span>
+          <input type="text" id="ytUrlInput" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…" data-autofocus>
+        </label>
+        <div id="ytModalMsg" class="yt-msg" role="status" aria-live="polite"></div>
+        <div id="ytFileNotice" class="yt-note" style="display:none">YouTube only plays songs when the studio is opened from a web address, such as your site’s link. Opened as a file from this computer, YouTube refuses to play.</div>
+        <div id="ytNowBox" class="yt-now" style="display:none">
+          <div><strong id="ytNowTitle">YouTube song</strong><span id="ytNowNote">Stopping switches back to your audio file.</span></div>
+          <button id="ytStopBtn" class="btn-sm btn-outline">Stop using YouTube</button>
+        </div>
+        <div id="ytRecentBox" class="yt-recent" style="display:none">
+          <h3>Recent links</h3>
+          <div id="ytRecentList"></div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <span class="ftr-note">The player stays on screen while the song plays. Exports stay silent, as before.</span>
+        <div class="inline">
+          <button id="ytCancelBtn" class="btn-quiet">Cancel</button>
+          <button id="ytPlayBtn" class="btn-primary">Use this song</button>
         </div>
       </div>
     </div>
@@ -3198,6 +3311,8 @@
     }
 
     async function loadAudioFile(file) {
+      // A file replaces a linked YouTube song.
+      if (window.studioYouTube && window.studioYouTube.isActive()) window.studioYouTube.detach(false);
       const url = URL.createObjectURL(file);
       mediaAudio.src = url;
       customAudioName = file.name || 'Imported Audio';
@@ -3549,14 +3664,18 @@
       const pxPerSec = audioState.zoomPxPerSec;
       const totalW = Math.max(timelineScroll.clientWidth, Math.ceil(audioState.duration * pxPerSec) + 140);
       timelineTrackInner.style.width = totalW + 'px';
-      const dpr = window.devicePixelRatio || 1;
       const rect = timelineTrackInner.getBoundingClientRect();
-      tlCv.width = totalW * dpr;
-      tlCv.height = Math.max(140, rect.height) * dpr;
+      const cssH = Math.max(140, rect.height);
+      // Browsers refuse canvases wider than about 32,000 pixels (and iPhones cap the total area),
+      // which a full-length song reaches. Lower the backing resolution instead of going blank.
+      const dpr = Math.max(0.05, Math.min(window.devicePixelRatio || 1, 32000 / totalW, Math.sqrt(16e6 / (totalW * cssH))));
+      tlCv._scale = dpr;
+      tlCv.width = Math.floor(totalW * dpr);
+      tlCv.height = Math.floor(cssH * dpr);
     }
 
     function renderTimelineCanvas() {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = tlCv._scale || window.devicePixelRatio || 1;
       const W_tl = tlCv.width / dpr;
       const H_tl = tlCv.height / dpr;
       const px = audioState.zoomPxPerSec;
@@ -3611,6 +3730,13 @@
           const amp = Math.max(2, pks[i] * (waveH * 0.9));
           tlCtx.fillRect(x, waveMid - amp / 2, Math.max(1.2, binW - 0.6), amp);
         }
+      } else if (window.studioYouTube && window.studioYouTube.isActive()) {
+        // A linked YouTube song has no waveform to draw; say so along the track.
+        tlCtx.save();
+        tlCtx.fillStyle = 'rgba(243, 241, 236, 0.3)';
+        tlCtx.font = '500 10.5px Archivo, system-ui, sans-serif';
+        for (let x = 10; x < W_tl; x += 620) tlCtx.fillText('The song plays from YouTube, so there is no waveform', x, waveMid + 3.5);
+        tlCtx.restore();
       }
 
       const lane1Top = rulerH + 40;
@@ -5904,9 +6030,11 @@
           preservePitch: audioState.preservePitch,
           zoomPxPerSec: audioState.zoomPxPerSec,
           followPlayhead: audioState.followPlayhead,
-          peaks: audioState.peaks,
+          // While a YouTube song is linked, keep the audio file's waveform for when it is unlinked.
+          peaks: (window.studioYouTube && window.studioYouTube.isActive()) ? window.studioYouTube.fileAudioPeaks() : audioState.peaks,
           audioName: customAudioName,
-          customAudioDataUrl: includeHeavyMedia ? customAudioDataUrl : null
+          customAudioDataUrl: includeHeavyMedia ? customAudioDataUrl : null,
+          youtube: window.studioYouTube ? window.studioYouTube.getState() : null
         },
         exportConfig: {
           fps: document.getElementById('fps').value,
@@ -5971,6 +6099,12 @@
         } catch (e) {}
       }
 
+      // A project can carry a YouTube song link. Keep the current one if it is the same video.
+      const ytApi = window.studioYouTube;
+      const ytSaved = (state.audio && state.audio.youtube && state.audio.youtube.videoId) ? state.audio.youtube : null;
+      const ytKeep = !!(ytApi && ytSaved && ytApi.isActive() && ytApi.getState().videoId === ytSaved.videoId);
+      if (state.audio && ytApi && ytApi.isActive() && !ytKeep) ytApi.detach(true);
+
       if (state.audio) {
         if (typeof state.audio.duration === 'number') audioState.duration = state.audio.duration;
         if (typeof state.audio.playbackRate === 'number') audioState.playbackRate = state.audio.playbackRate;
@@ -5995,6 +6129,10 @@
         document.getElementById('followPlayheadChk').checked = audioState.followPlayhead;
         document.getElementById('preservePitchChk').checked = audioState.preservePitch;
         applyPlaybackRateSettings();
+        if (ytApi && ytSaved) {
+          if (ytKeep) ytApi.refresh();
+          else ytApi.connect(ytSaved.videoId, { fromProject: true, startAt: state.audio.currentTime, title: ytSaved.title }).catch(() => {});
+        }
       }
 
       if (Array.isArray(state.clips) && state.clips.length) {
@@ -6465,6 +6603,7 @@
         items: [
           ['Load reference song', 'Fills the project with the built-in six-clip reference story so you can see a finished setup.', 'Use it to compare your spacing against a known-good layout.'],
           ['Audio', 'Loads the song the clips are timed against. The waveform appears in the timeline.', 'MP3, WAV, M4A and other formats your browser can play all work.'],
+          ['YouTube link', 'Plays the song from a YouTube link instead of a file. Play, pause, seeking, speed, loop and tapping all follow the YouTube player, and the link is saved with the project.', 'Works when the studio is opened from a web address. Some uploaders block playing on other sites; if so, try a lyric video or official audio upload. Exports stay silent, as with files.'],
           ['Paste lyrics', 'Paste plain lyrics and the studio splits them into clips and gives each line a size.', 'One lyric line per row. Blank lines start a new clip.'],
           ['Search actions', 'Every command in the studio, searchable by name.', 'Press Ctrl K (Cmd K on Mac) from anywhere.']
         ]
@@ -8735,6 +8874,11 @@
       ['Playback', 'Toggle half speed', ['\\'], 'i-zap', press('halfSpeedToggleBtn'), 'slow 0.5 speed rate'],
       ['Playback', 'Loop the selected clip', ['L'], 'i-repeat', press('loopClipBtn'), 'repeat'],
       ['Playback', 'Load an audio file…', [], 'i-music', press('audioInput'), 'song mp3 wav import music'],
+      ['Playback', 'Play a song from a YouTube link…', [], 'i-stream', press('openYoutubeModalBtn'), 'youtube link url stream song music video'],
+      ['Playback', 'Stop using the YouTube song', [], 'i-x', () => {
+        if (window.studioYouTube && window.studioYouTube.isActive()) window.studioYouTube.detach(true);
+        else showToast('No YouTube song is linked.');
+      }, 'youtube unlink disconnect file'],
       ['Clips', 'Add a clip', [], 'i-plus', press('addPageBtn'), 'new page'],
       ['Clips', 'Duplicate the selected clip', [], 'i-copy', press('dupPageBtn'), 'copy page'],
       ['Clips', 'Delete the selected clip', [], 'i-trash', press('delPageBtn'), 'remove page'],
@@ -10023,6 +10167,775 @@
 
     // Expose a tiny handle for debugging and automated checks.
     window.__studio = { openCmd, togglePanel, loadAiVideoFile, runAiAnalysis, aiInternals: AI };
+  })();
+  </script>
+  <script>
+  /* ============================================================================
+   * SONG FROM A YOUTUBE LINK
+   * The song plays in YouTube's own embedded player. The studio keeps talking to
+   * the same `mediaAudio` object as before; while a link is in use, its clock,
+   * play, pause and speed are answered by the YouTube player instead of the audio
+   * file. Unlinking puts the audio file back exactly as it was.
+   * ============================================================================ */
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const proto = HTMLMediaElement.prototype;
+    const D = {};
+    ['currentTime', 'paused', 'duration', 'ended', 'playbackRate'].forEach(k => { D[k] = Object.getOwnPropertyDescriptor(proto, k); });
+    const fileGet = k => D[k].get.call(mediaAudio);
+
+    const RECENT_KEY = 'instalyrics_youtube_recent';
+    const DOCK_KEY = 'instalyrics_youtube_dock';
+    const BLOCKED = 'YouTube won’t play this video outside youtube.com. It may be private or removed, or its uploader blocks other sites. Try another upload of the song, such as a lyric video or the official audio.';
+    const NEEDS_WEB = 'YouTube only plays songs when the studio is opened from a web address, such as your site’s link. Opened as a file from this computer, YouTube refuses to play.';
+    const ERRORS = {
+      file: NEEDS_WEB,
+      link: 'That isn’t a YouTube video link. Copy the address from the video’s page, for example https://www.youtube.com/watch?v=… or https://youtu.be/…',
+      empty: 'Paste a YouTube link first.',
+      api: 'YouTube didn’t respond. Check the internet connection and try again.',
+      timeout: 'YouTube took too long to load the video. Try again.',
+      2: 'YouTube didn’t accept that video address. Copy the link again from the video’s page.',
+      5: 'YouTube’s player can’t play this video here. Try another upload of the song.',
+      100: 'That video was removed or is private. Try another upload of the song.',
+      101: BLOCKED,
+      150: BLOCKED,
+      152: BLOCKED,
+      153: NEEDS_WEB
+    };
+    const errText = code => ERRORS[code] || `YouTube reported problem ${code}. Try another upload of the song.`;
+    const fail = code => Object.assign(new Error(String(code)), { code });
+
+    /* ---------- State ---------- */
+    let player = null;          // YT.Player
+    let ready = false;
+    let active = false;         // the studio clock follows YouTube
+    let videoId = '';
+    let videoTitle = '';
+    let ytDuration = 0;
+    let ytState = -1;           // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+    let wantPlay = false;       // what the studio's play button shows
+    let running = false;        // YouTube is really advancing
+    let base = 0, baseAt = 0;   // clock: `base` seconds at performance.now() === baseAt
+    let rate = 1;               // the speed YouTube is actually playing at
+    let pendingSeek = null;     // where to start a video that has not started yet
+    let ignoreUntil = 0;        // right after a seek YouTube still reports the old time
+    let seekTarget = null, seekTimer = 0, lastSeekAt = 0;
+    let lastPlayAt = 0, lastPauseAt = 0;
+    let pausedRep = null, lastPausedPoll = 0, lastDurCheck = 0;
+    let raf = 0, stallTimer = 0, rateNoticeTimer = 0;
+    let saved = null;           // the audio file's waveform and length while YouTube is in use
+    let connectToken = 0;
+    let apiPromise = null;
+    let busy = false;
+    let needsReload = false;    // the player reported an error mid-song
+
+    const now = () => performance.now();
+    const lastClipEnd = () => (clips.length ? clips[clips.length - 1].end : 0);
+    const maxTime = () => Math.max(ytDuration || 0, audioState.duration || 0);
+    const playerEnd = t => (ytDuration > 0 ? Math.min(t, Math.max(0, ytDuration - 0.25)) : t);
+    function clockNow() {
+      const t = running ? base + (now() - baseAt) / 1000 * rate : base;
+      return Math.max(0, Math.min(t, maxTime()));
+    }
+    function freeze() { base = clockNow(); baseAt = now(); }
+    function emit(type) { mediaAudio.dispatchEvent(new Event(type)); }
+    function refreshViews() {
+      try { updateTransportReadout(); renderTimelineCanvas(); draw(); } catch (err) { /* engine not ready */ }
+    }
+
+    /* ---------- The studio's audio object answers from YouTube while linked ---------- */
+    Object.defineProperty(mediaAudio, 'currentTime', {
+      configurable: true,
+      get() { return active ? clockNow() : D.currentTime.get.call(this); },
+      set(v) { if (active) seek(v); else D.currentTime.set.call(this, v); }
+    });
+    Object.defineProperty(mediaAudio, 'paused', {
+      configurable: true,
+      get() { return active ? !wantPlay : D.paused.get.call(this); }
+    });
+    Object.defineProperty(mediaAudio, 'duration', {
+      configurable: true,
+      get() { return active ? (ytDuration || NaN) : D.duration.get.call(this); }
+    });
+    Object.defineProperty(mediaAudio, 'ended', {
+      configurable: true,
+      get() { return active ? ytState === 0 : D.ended.get.call(this); }
+    });
+    Object.defineProperty(mediaAudio, 'playbackRate', {
+      configurable: true,
+      get() { return active ? rate : D.playbackRate.get.call(this); },
+      set(v) { D.playbackRate.set.call(this, v); if (active) requestRate(v, true); }
+    });
+    mediaAudio.play = function () { return active ? play() : proto.play.call(this); };
+    mediaAudio.pause = function () { return active ? pause() : proto.pause.call(this); };
+
+    function seek(v) {
+      const t = Math.max(0, Math.min(Number(v) || 0, maxTime()));
+      base = t;
+      baseAt = now();
+      ignoreUntil = now() + 900;
+      pausedRep = null;
+      // Seeking a video that has not started would start it, so keep the spot until Play.
+      if (!player || !ready || ytState === -1 || ytState === 5 || (ytState === 0 && !wantPlay)) {
+        pendingSeek = t;
+        return;
+      }
+      seekTarget = t;
+      const wait = 140 - (now() - lastSeekAt);
+      if (wait <= 0) flushSeek();
+      else if (!seekTimer) seekTimer = setTimeout(flushSeek, wait);
+    }
+    function flushSeek() {
+      seekTimer = 0;
+      if (seekTarget === null || !player || !ready) return;
+      const t = playerEnd(seekTarget);
+      seekTarget = null;
+      lastSeekAt = now();
+      ignoreUntil = now() + 900;
+      try { player.seekTo(t, true); } catch (err) { /* player gone */ }
+    }
+
+    function play() {
+      if (!active) return Promise.resolve();
+      wantPlay = true;
+      lastPlayAt = now();
+      if (player && ready) {
+        try {
+          const st = player.getPlayerState();
+          let target = pendingSeek !== null ? pendingSeek : base;
+          if (st === 0 && ytDuration > 0 && target >= ytDuration - 0.3) target = 0;
+          pendingSeek = null;
+          if (seekTimer) { clearTimeout(seekTimer); seekTimer = 0; }
+          seekTarget = null;
+          base = target;
+          baseAt = now();
+          if (needsReload) {
+            needsReload = false;
+            dockMsg('');
+            ignoreUntil = now() + 900;
+            player.loadVideoById({ videoId, startSeconds: playerEnd(target) });
+          } else {
+            const rep = player.getCurrentTime() || 0;
+            if (st === -1 || st === 5 || st === 0 || Math.abs(rep - target) > 0.3) {
+              ignoreUntil = now() + 900;
+              player.seekTo(playerEnd(target), true);
+            }
+            player.playVideo();
+          }
+        } catch (err) { /* player gone */ }
+      }
+      emit('play');
+      armStallHint();
+      return Promise.resolve();
+    }
+
+    function pause() {
+      if (!active) return;
+      freeze();
+      running = false;
+      const was = wantPlay;
+      wantPlay = false;
+      lastPauseAt = now();
+      clearStallHint();
+      try { if (player && ready) player.pauseVideo(); } catch (err) { /* player gone */ }
+      if (was) emit('pause');
+    }
+
+    function requestRate(v, notify) {
+      if (!player || !ready) return;
+      const asked = Number(v) || 1;
+      try { player.setPlaybackRate(Math.max(0.25, Math.min(2, asked))); } catch (err) { /* player gone */ }
+      clearTimeout(rateNoticeTimer);
+      rateNoticeTimer = setTimeout(() => {
+        readRate();
+        if (notify && active && Math.abs(rate - asked) > 0.01) {
+          showToast(`YouTube can’t play this video at ${asked.toFixed(2)}×, so it is playing at ${rate}×.`);
+        }
+      }, 700);
+    }
+    function readRate() {
+      if (!player || !ready) return;
+      let r = rate;
+      try { r = player.getPlaybackRate() || rate; } catch (err) { /* player gone */ }
+      if (r !== rate) { if (running) freeze(); rate = r; }
+    }
+
+    /* ---------- YouTube player events ---------- */
+    function onState(e) {
+      const s = e.data;
+      ytState = s;
+      pausedRep = null;
+      if (!active) return;
+      if (s === 1) {
+        if (!wantPlay && now() - lastPauseAt < 500) {
+          // A late "playing" report from just before the studio paused it.
+          try { player.pauseVideo(); } catch (err) { /* player gone */ }
+          return;
+        }
+        clearStallHint();
+        needsReload = false;
+        if (!wantPlay) {
+          // Started with YouTube's own play button.
+          wantPlay = true;
+          if (pendingSeek !== null) {
+            base = pendingSeek;
+            pendingSeek = null;
+            ignoreUntil = now() + 900;
+            try { player.seekTo(playerEnd(base), true); } catch (err) { /* player gone */ }
+          } else {
+            base = player.getCurrentTime() || 0;
+          }
+          emit('play');
+        }
+        if (!running) { baseAt = now(); running = true; }
+        readRate();
+        return;
+      }
+      if (running) { freeze(); running = false; }
+      if (s === 2) {
+        if (wantPlay && now() - lastPlayAt > 400) {
+          // Paused with YouTube's own controls.
+          wantPlay = false;
+          clearStallHint();
+          const rep = player.getCurrentTime();
+          if (typeof rep === 'number' && now() >= ignoreUntil) base = rep;
+          baseAt = now();
+          emit('pause');
+        }
+        refreshViews();
+      } else if (s === 0) {
+        const was = wantPlay;
+        wantPlay = false;
+        clearStallHint();
+        base = ytDuration || clockNow();
+        baseAt = now();
+        emit('ended');
+        if (was) emit('pause');
+        refreshViews();
+      }
+    }
+    function onRate(e) {
+      if (running) freeze();
+      rate = Number(e.data) || rate;
+      emit('ratechange');
+    }
+    function onRuntimeError(code) {
+      if (!active) return;
+      if (running) freeze();
+      running = false;
+      const was = wantPlay;
+      wantPlay = false;
+      clearStallHint();
+      // The video played before, so this is usually a network hiccup: Play reloads it at the same spot.
+      const recoverable = !(code === 100 || code === 101 || code === 150 || code === 152);
+      needsReload = recoverable;
+      const msg = recoverable ? 'YouTube’s player stopped. Press Play to load the song again from the same spot.' : errText(code);
+      dockMsg(msg, true);
+      showToast(msg);
+      if (was) emit('pause');
+    }
+
+    // Keeps the studio clock locked to YouTube's own time while linked.
+    function tick() {
+      raf = 0;
+      if (!active || !player || !ready) return;
+      try {
+        if (running) {
+          const r = player.getPlaybackRate();
+          if (r && r !== rate) { freeze(); rate = r; }
+          const rep = player.getCurrentTime();
+          if (typeof rep === 'number' && now() >= ignoreUntil) {
+            const cur = clockNow();
+            const drift = rep - cur;
+            if (Math.abs(drift) > 0.6) { base = rep; baseAt = now(); }
+            else if (Math.abs(drift) > 0.004) { base = cur + drift * 0.5; baseAt = now(); }
+          }
+        } else if (!wantPlay && ytState === 2 && now() - lastPausedPoll > 250) {
+          // Catch seeks made with YouTube's own progress bar while paused.
+          lastPausedPoll = now();
+          const rep = player.getCurrentTime();
+          if (pausedRep !== null && Math.abs(rep - pausedRep) > 0.04 && now() >= ignoreUntil && seekTarget === null) {
+            base = rep;
+            baseAt = now();
+            refreshViews();
+          }
+          pausedRep = rep;
+        }
+        if (now() - lastDurCheck > 1000) {
+          lastDurCheck = now();
+          const d = player.getDuration();
+          if (d > 0 && Math.abs(d - ytDuration) > 0.5) applyDuration();
+        }
+      } catch (err) { /* player gone */ }
+      raf = requestAnimationFrame(tick);
+    }
+    function startTick() { if (!raf) raf = requestAnimationFrame(tick); }
+
+    function applyDuration() {
+      let d = 0;
+      try { d = player ? player.getDuration() || 0 : 0; } catch (err) { /* player gone */ }
+      if (d > 0) ytDuration = d;
+      const songLen = ytDuration > 0 ? ytDuration : (saved ? saved.duration : audioState.duration);
+      // Never shorter than the clips, so nothing is trimmed.
+      audioState.duration = Number(Math.max(songLen, lastClipEnd(), 1).toFixed(2));
+      $('durTimeLbl').textContent = fmtTime(audioState.duration);
+      updateTimelineTrackSize();
+      renderLeftPagesList();
+      refreshViews();
+    }
+
+    /* ---------- Loading YouTube's player ---------- */
+    function loadApi() {
+      if (window.YT && window.YT.Player) return Promise.resolve();
+      if (apiPromise) return apiPromise;
+      apiPromise = new Promise((resolve, reject) => {
+        let done = false;
+        const finish = ok => {
+          if (done) return;
+          done = true;
+          if (ok) resolve();
+          else { apiPromise = null; reject(fail('api')); }
+        };
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () {
+          if (typeof prev === 'function') { try { prev(); } catch (err) { /* someone else's handler */ } }
+          finish(true);
+        };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = () => { s.remove(); finish(false); };
+        document.head.appendChild(s);
+        setTimeout(() => finish(!!(window.YT && window.YT.Player)), 15000);
+      });
+      return apiPromise;
+    }
+
+    function parseVideoId(raw) {
+      const s = String(raw || '').trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      let u;
+      try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch (err) { return null; }
+      const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+      let id = null;
+      if (host === 'youtu.be') id = u.pathname.split('/')[1];
+      else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        if (u.pathname === '/watch') id = u.searchParams.get('v');
+        else {
+          const m = u.pathname.match(/^\/(?:embed|shorts|live|v|e)\/([^/?#]+)/);
+          if (m) id = m[1];
+        }
+      }
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    }
+
+    function destroyPlayer() {
+      ready = false;
+      ytState = -1;
+      if (player) { try { player.destroy(); } catch (err) { /* already gone */ } }
+      player = null;
+      $('ytPlayerSlot').textContent = '';
+    }
+
+    function createPlayer(id) {
+      return new Promise((resolve, reject) => {
+        const slot = $('ytPlayerSlot');
+        slot.textContent = '';
+        const holder = document.createElement('div');
+        slot.appendChild(holder);
+        let settled = false, graceTimer = 0;
+        const timer = setTimeout(() => finish(false, fail('timeout')), 20000);
+        function finish(ok, val) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          clearTimeout(graceTimer);
+          if (ok) resolve(); else reject(val);
+        }
+        ready = false;
+        ytState = -1;
+        player = new YT.Player(holder, {
+          host: 'https://www.youtube-nocookie.com',
+          width: 356,
+          height: 200,
+          videoId: id,
+          playerVars: { playsinline: 1, rel: 0 },
+          events: {
+            onReady: () => {
+              ready = true;
+              try { ytState = player.getPlayerState(); } catch (err) { /* keep -1 */ }
+              // Unavailable videos report their error right after they are ready.
+              graceTimer = setTimeout(() => finish(true), 700);
+            },
+            onStateChange: onState,
+            onPlaybackRateChange: onRate,
+            onError: e => { if (!settled) finish(false, fail(e.data)); else onRuntimeError(e.data); }
+          }
+        });
+      });
+    }
+
+    async function connect(input, opts = {}) {
+      try {
+        const id = parseVideoId(input);
+        if (!id) throw fail('link');
+        if (location.protocol === 'file:') throw fail('file');
+        if (active || player) detach(true);
+        const token = ++connectToken;
+        showDock();
+        $('ytDockTitle').textContent = opts.title || 'YouTube';
+        dockMsg('Loading the video…', false);
+        await loadApi();
+        if (token !== connectToken) throw fail('superseded');
+        try {
+          await createPlayer(id);
+        } catch (err) {
+          if (token === connectToken) { destroyPlayer(); hideDock(); }
+          throw err;
+        }
+        if (token !== connectToken) throw fail('superseded');
+        let title = opts.title || '';
+        try { const vd = player.getVideoData(); if (vd && vd.title) title = vd.title; } catch (err) { /* keep the saved title */ }
+        activate(id, title, opts);
+        rememberRecent(id, videoTitle);
+        return { videoId: id, title: videoTitle };
+      } catch (err) {
+        if (opts.fromProject && err && err.code !== 'superseded') {
+          // Let the "Snapshot restored" notice show first.
+          setTimeout(() => showToast(`This project’s song is on YouTube. ${errText(err.code)}`), 2600);
+        }
+        if (err && err.code !== 'superseded' && !document.getElementById('youtubeModal').classList.contains('open') && !opts.fromProject) {
+          showToast(errText(err.code));
+        }
+        throw err;
+      }
+    }
+
+    function activate(id, title, opts) {
+      saved = { peaks: audioState.peaks, duration: audioState.duration };
+      const fileTime = fileGet('currentTime') || 0;
+      if (!fileGet('paused')) proto.pause.call(mediaAudio);
+      active = true;
+      videoId = id;
+      videoTitle = title || 'YouTube video';
+      wantPlay = false;
+      running = false;
+      needsReload = false;
+      pendingSeek = null;
+      seekTarget = null;
+      rate = 1;
+      readRate();
+      audioState.peaks = [];
+      ytDuration = 0;
+      applyDuration();
+      const start = Number.isFinite(opts.startAt) ? opts.startAt : fileTime;
+      base = Math.max(0, Math.min(start, maxTime()));
+      baseAt = now();
+      if (base > 0.01) pendingSeek = base;
+      if (Math.abs((audioState.playbackRate || 1) - 1) > 0.001) requestRate(audioState.playbackRate, true);
+      setLinkedUi(true);
+      dockMsg('');
+      startTick();
+      emit('pause');
+      refreshViews();
+    }
+
+    function detach(restore = true) {
+      connectToken++;
+      const wasActive = active;
+      const t = wasActive ? clockNow() : 0;
+      const wasPlaying = wasActive && wantPlay;
+      active = false;
+      wantPlay = false;
+      running = false;
+      pendingSeek = null;
+      seekTarget = null;
+      clearTimeout(seekTimer);
+      seekTimer = 0;
+      clearStallHint();
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      destroyPlayer();
+      hideDock();
+      if (!wasActive) return;
+      if (restore && saved) {
+        audioState.peaks = saved.peaks || [];
+        // Prefer the audio file's own length; a project restored with a link may not have it saved.
+        const fileLen = fileGet('duration');
+        const songLen = Number.isFinite(fileLen) && fileLen > 0 ? fileLen : (saved.duration || 0);
+        audioState.duration = Number(Math.max(songLen, lastClipEnd(), 1).toFixed(2));
+        try { D.currentTime.set.call(mediaAudio, t); } catch (err) { /* file not ready */ }
+        $('durTimeLbl').textContent = fmtTime(audioState.duration);
+        updateTimelineTrackSize();
+        renderLeftPagesList();
+      }
+      saved = null;
+      videoId = '';
+      videoTitle = '';
+      ytDuration = 0;
+      rate = 1;
+      setLinkedUi(false);
+      if (wasPlaying) emit('pause');
+      updatePlayButtonsUI();
+      refreshViews();
+    }
+
+    // A restored project that uses the video already linked.
+    function refresh() {
+      if (!active) return;
+      if (saved && audioState.peaks.length) saved.peaks = audioState.peaks;
+      audioState.peaks = [];
+      applyDuration();
+      setLinkedUi(true);
+    }
+
+    function setLinkedUi(on) {
+      const lbl = $('audioNameLbl');
+      lbl.textContent = on ? `YouTube: ${videoTitle}` : String(customAudioName || '').slice(0, 22);
+      if (on) lbl.title = videoTitle; else lbl.removeAttribute('title');
+      const b = $('openYoutubeModalBtn');
+      b.classList.toggle('is-linked', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = on ? `Playing “${videoTitle}” from YouTube. Click to change or stop it.` : 'Play the song from a YouTube link instead of loading a file';
+      $('ytDockTitle').textContent = on ? videoTitle : 'YouTube';
+      $('ytDockTitle').title = on ? videoTitle : '';
+    }
+
+    /* ---------- The player on screen ---------- */
+    const dock = $('ytDock');
+    const hdr = $('ytDockHdr');
+    let dockMsgIsError = false;
+    function dockMsg(text, isError) {
+      const m = $('ytDockMsg');
+      m.textContent = text || '';
+      m.classList.toggle('show', !!text);
+      m.classList.toggle('is-error', !!(text && isError));
+      dockMsgIsError = !!(text && isError);
+    }
+    function armStallHint() {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+        if (active && wantPlay && ytState !== 1 && ytState !== 3) {
+          dock.classList.add('needs-tap');
+          dockMsg('Press play on the YouTube player once. Some browsers need one tap on the player itself before a song can start.', false);
+        }
+      }, 3500);
+    }
+    function clearStallHint() {
+      clearTimeout(stallTimer);
+      dock.classList.remove('needs-tap');
+      if (!dockMsgIsError && active) dockMsg('');
+    }
+    function showDock() {
+      dock.classList.add('open');
+      placeDock();
+    }
+    function hideDock() {
+      dock.classList.remove('open', 'needs-tap');
+      dockMsg('');
+    }
+    function setDockPos(x, y, remember) {
+      const w = dock.offsetWidth || 356, h = dock.offsetHeight || 236;
+      const spanX = Math.max(1, innerWidth - w - 16), spanY = Math.max(1, innerHeight - h - 16);
+      const cx = Math.round(Math.max(8, Math.min(x, innerWidth - w - 8)));
+      const cy = Math.round(Math.max(8, Math.min(y, innerHeight - h - 8)));
+      dock.style.left = cx + 'px';
+      dock.style.top = cy + 'px';
+      if (remember) {
+        try { localStorage.setItem(DOCK_KEY, JSON.stringify({ fx: (cx - 8) / spanX, fy: (cy - 8) / spanY })); } catch (err) { /* storage blocked */ }
+      }
+    }
+    function placeDock() {
+      const w = dock.offsetWidth || 356, h = dock.offsetHeight || 236;
+      let pos = null;
+      try { pos = JSON.parse(localStorage.getItem(DOCK_KEY) || 'null'); } catch (err) { pos = null; }
+      if (pos && Number.isFinite(pos.fx) && Number.isFinite(pos.fy)) {
+        setDockPos(8 + pos.fx * Math.max(1, innerWidth - w - 16), 8 + pos.fy * Math.max(1, innerHeight - h - 16), false);
+        return;
+      }
+      // First choice: beside the lyric preview, so it never covers the lyrics.
+      const st = $('stage').getBoundingClientRect();
+      const pv = $('cv').getBoundingClientRect();
+      const bs = $('bottomStudio').getBoundingClientRect();
+      const y = Math.min(pv.bottom, bs.top - 12) - h;
+      if (innerWidth <= 760) setDockPos((innerWidth - w) / 2, bs.top - h - 10, false);
+      else if (st.right - pv.right - 24 >= w) setDockPos(st.right - w - 16, y, false);
+      else if (pv.left - st.left - 24 >= w) setDockPos(st.left + 16, y, false);
+      else setDockPos(innerWidth - w - 16, bs.top - h - 12, false); // lower right corner, over the side panel
+
+    }
+    let drag = null;
+    hdr.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const r = dock.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+      try { hdr.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+      hdr.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    hdr.addEventListener('pointermove', e => {
+      if (drag && e.pointerId === drag.id) setDockPos(e.clientX - drag.dx, e.clientY - drag.dy, false);
+    });
+    const endDockDrag = () => {
+      if (!drag) return;
+      drag = null;
+      hdr.classList.remove('is-dragging');
+      const r = dock.getBoundingClientRect();
+      setDockPos(r.left, r.top, true);
+    };
+    hdr.addEventListener('pointerup', endDockDrag);
+    hdr.addEventListener('pointercancel', endDockDrag);
+    $('ytDockMoveBtn').addEventListener('click', () => {
+      const r = dock.getBoundingClientRect();
+      if (r.width > innerWidth * 0.6) {
+        // Narrow screens: swap between the top of the preview and just above the timeline.
+        const top = $('topbar').getBoundingClientRect().bottom + 8;
+        const low = $('bottomStudio').getBoundingClientRect().top - r.height - 8;
+        setDockPos(r.left, Math.abs(r.top - top) < Math.abs(r.top - low) ? low : top, true);
+      } else {
+        const toLeft = r.left + r.width / 2 > innerWidth / 2;
+        setDockPos(toLeft ? 16 : innerWidth - r.width - 16, r.top, true);
+      }
+    });
+    $('ytDockStopBtn').addEventListener('click', () => {
+      detach(true);
+      showToast(`Stopped using YouTube. Back to ${cleanUiText(customAudioName)}.`);
+    });
+    addEventListener('resize', () => { if (dock.classList.contains('open')) placeDock(); });
+
+    /* ---------- Recent links ---------- */
+    function loadRecent() {
+      try {
+        const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+        return Array.isArray(a) ? a.filter(r => r && /^[A-Za-z0-9_-]{11}$/.test(r.id)).slice(0, 6) : [];
+      } catch (err) { return []; }
+    }
+    function saveRecent(list) {
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6))); } catch (err) { /* storage blocked */ }
+    }
+    function rememberRecent(id, title) {
+      saveRecent([{ id, title: String(title || '').slice(0, 140) }, ...loadRecent().filter(r => r.id !== id)]);
+    }
+    function renderRecent() {
+      const list = loadRecent();
+      const wrap = $('ytRecentList');
+      wrap.textContent = '';
+      $('ytRecentBox').style.display = list.length ? '' : 'none';
+      list.forEach(r => {
+        const name = r.title || `Video ${r.id}`;
+        const row = document.createElement('div');
+        row.className = 'yt-recent-row';
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.className = 'yt-use';
+        use.innerHTML = '<svg class="i i-sm" aria-hidden="true"><use href="#i-stream"/></svg><span></span>';
+        use.lastChild.textContent = name;
+        use.title = `Use “${name}”`;
+        use.addEventListener('click', () => { $('ytUrlInput').value = 'https://youtu.be/' + r.id; submit(); });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-sm btn-quiet btn-icon';
+        del.innerHTML = '<svg class="i i-sm"><use href="#i-x"/></svg>';
+        del.title = 'Remove from recent links';
+        del.setAttribute('aria-label', `Remove “${name}” from recent links`);
+        del.addEventListener('click', () => {
+          saveRecent(loadRecent().filter(x => x.id !== r.id));
+          renderRecent();
+          $('ytUrlInput').focus();
+        });
+        row.append(use, del);
+        wrap.appendChild(row);
+      });
+    }
+
+    /* ---------- The dialog ---------- */
+    const modal = $('youtubeModal');
+    function setMsg(text, isError) {
+      const m = $('ytModalMsg');
+      m.textContent = text || '';
+      m.classList.toggle('is-error', !!isError);
+    }
+    function syncModal() {
+      $('ytFileNotice').style.display = location.protocol === 'file:' ? '' : 'none';
+      $('ytNowBox').style.display = active ? '' : 'none';
+      if (active) {
+        $('ytNowTitle').textContent = videoTitle;
+        $('ytNowNote').textContent = `Stopping switches back to ${cleanUiText(customAudioName)}.`;
+      }
+      $('ytPlayBtn').disabled = busy;
+      $('ytPlayBtn').textContent = busy ? 'Loading…' : 'Use this song';
+      modal.querySelector('.modal-card').setAttribute('aria-busy', busy ? 'true' : 'false');
+      renderRecent();
+    }
+    function openModal() {
+      if (!busy) {
+        $('ytUrlInput').value = active ? 'https://youtu.be/' + videoId : '';
+        setMsg('');
+      }
+      syncModal();
+      modal.classList.add('open');
+    }
+    function closeModal() { modal.classList.remove('open'); }
+
+    async function submit() {
+      if (busy) return;
+      const raw = $('ytUrlInput').value.trim();
+      if (!raw) { setMsg(errText('empty'), true); $('ytUrlInput').focus(); return; }
+      const id = parseVideoId(raw);
+      if (!id) { setMsg(errText('link'), true); return; }
+      if (active && id === videoId) {
+        closeModal();
+        showToast(`“${videoTitle}” is already the song`);
+        return;
+      }
+      if (location.protocol === 'file:') { setMsg(errText('file'), true); return; }
+      const wasActive = active;
+      busy = true;
+      setMsg('Loading the video from YouTube…');
+      syncModal();
+      try {
+        const r = await connect(id);
+        closeModal();
+        showToast(`Linked “${r.title}”. Press Space or Play to start the song.`);
+      } catch (err) {
+        if (err && err.code === 'superseded') return;
+        const back = wasActive && !active ? ` The studio is back on ${cleanUiText(customAudioName)}.` : '';
+        setMsg(errText(err && err.code) + back, true);
+      } finally {
+        busy = false;
+        syncModal();
+      }
+    }
+
+    $('openYoutubeModalBtn').addEventListener('click', openModal);
+    $('closeYoutubeModalBtn').addEventListener('click', closeModal);
+    $('ytCancelBtn').addEventListener('click', closeModal);
+    $('ytPlayBtn').addEventListener('click', submit);
+    $('ytUrlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    });
+    $('ytUrlInput').addEventListener('input', () => {
+      if ($('ytModalMsg').classList.contains('is-error')) setMsg('');
+    });
+    $('ytStopBtn').addEventListener('click', () => {
+      detach(true);
+      closeModal();
+      showToast(`Stopped using YouTube. Back to ${cleanUiText(customAudioName)}.`);
+    });
+
+    window.studioYouTube = {
+      connect,
+      detach,
+      refresh,
+      open: openModal,
+      parseVideoId,
+      isActive: () => active,
+      getState: () => (active ? { videoId, url: 'https://youtu.be/' + videoId, title: videoTitle } : null),
+      fileAudioPeaks: () => (saved ? saved.peaks : audioState.peaks),
+      // For automated checks.
+      _internals: () => ({ player, ready, ytState, wantPlay, running, base, rate, pendingSeek, ytDuration })
+    };
   })();
   </script>
 </body>
