@@ -572,7 +572,7 @@
       display: flex; align-items: center; justify-content: center;
       position: relative;
     }
-    canvas#cv {
+    canvas#cv, canvas#cv2 {
       display: block;
       height: 100%; max-width: 100%;
       aspect-ratio: 9 / 16;
@@ -587,6 +587,18 @@
       touch-action: none;
     }
     canvas#cv:active { cursor: grabbing; }
+    canvas#cv2, .bv-label { display: none; }
+    #canvasWrap.is-two { display: grid; grid-template-rows: 18px auto; grid-auto-flow: column; justify-content: center; align-content: center; justify-items: center; gap: 6px 18px; }
+    #canvasWrap.is-two #bvLabelMain { grid-area: 1 / 1; } #canvasWrap.is-two #bvLabelSide { grid-area: 1 / 2; }
+    #canvasWrap.is-two #cv { grid-area: 2 / 1; } #canvasWrap.is-two #cv2 { grid-area: 2 / 2; }
+    #canvasWrap.is-two #cv2, #canvasWrap.is-two .bv-label { display: block; }
+    #canvasWrap.is-two[data-show="main"] :is(#cv2, #bvLabelSide), #canvasWrap.is-two[data-show="side"] :is(#cv, #bvLabelMain) { display: none; }
+    .bv-label { font-size: 12px; line-height: 18px; color: var(--paper-2); white-space: nowrap; }
+    #bvBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; max-width: 100%; }
+    #bvBar[hidden], #bvSplit[hidden], #bvOutRow[hidden], .page-card[hidden] { display: none; }
+    #bvBar label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--paper-3); }
+    #bvBar select { height: 28px; font-size: 12px; }
+    @media (pointer: coarse), (max-width: 760px) { #bvBar button, #bvBar select { height: 40px; } }
 
     #stageBottomBar {
       width: 100%; max-width: 760px;
@@ -1583,12 +1595,12 @@
     #apSummary { margin-left: auto; font-size: 12.5px; color: var(--paper-2); font-variant-numeric: tabular-nums; }
     #apList { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 18px; }
     #apReset[hidden] { display: none; }
-    #autoPagesBtn strong, #allCapsBtn strong { color: var(--paper); }
-    #allCapsBtn { margin-top: 8px; }
-    #allCapsBtn > span:not(.caps-state) { flex: 1; min-width: 0; }
-    #allCapsBtn .caps-state { flex: none; margin: 0; font-size: 12px; font-weight: 600; color: var(--paper-3); }
-    #allCapsBtn[aria-pressed="true"] { border-color: var(--tungsten); }
-    #allCapsBtn[aria-pressed="true"] .caps-state { color: var(--tungsten); }
+    #autoPagesBtn strong, #allCapsBtn strong, #bracketBtn strong { color: var(--paper); }
+    #allCapsBtn, #bracketBtn { margin-top: 8px; }
+    #allCapsBtn > span:not(.caps-state), #bracketBtn > span:not(.caps-state) { flex: 1; min-width: 0; }
+    #allCapsBtn .caps-state, #bracketBtn .caps-state { flex: none; margin: 0; font-size: 12px; font-weight: 600; color: var(--paper-3); }
+    #allCapsBtn[aria-pressed="true"], #bracketBtn[aria-pressed="true"] { border-color: var(--tungsten); }
+    #allCapsBtn[aria-pressed="true"] .caps-state, #bracketBtn[aria-pressed="true"] .caps-state { color: var(--tungsten); }
     .ap-hint { padding: 10px 22px 0; font-size: 12px; color: var(--paper-3); flex-shrink: 0; }
     .ap-page { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--hair); }
     .ap-page:first-child { border-top: 0; }
@@ -1962,6 +1974,14 @@
           <option value="page">Selected clip only</option>
         </select>
       </label>
+      <label class="field" id="bvOutRow" hidden><span>Brackets</span>
+        <select id="bvOut" title="What to export while the brackets preview is on">
+          <option value="two" selected>Two videos: normal and brackets</option>
+          <option value="main">Only the normal video</option>
+          <option value="side">Only the brackets video</option>
+          <option value="one">One video with both</option>
+        </select>
+      </label>
       <div class="pop-each">
         <button id="exportEachBtn" title="One video per performer, with these settings" hidden><svg class="i i-sm"><use href="#i-many"/></svg>Export each performer…</button>
         <p id="exportEachHint">Want one video for each singer? Add performers with Expand into Many first.</p>
@@ -1995,6 +2015,11 @@
             <svg class="i i-lg"><use href="#i-type"/></svg>
             <span><strong>ALL CAPS</strong><span id="allCapsHint">Capital letters on every page at once.</span></span>
             <span class="caps-state" id="allCapsState" aria-hidden="true">Off</span>
+          </button>
+          <button id="bracketBtn" class="extract-row pf-entry" type="button" aria-pressed="false">
+            <svg class="i i-lg"><use href="#i-tabs"/></svg>
+            <span><strong>Brackets preview</strong><span>A second preview for the (bracketed) lyrics, so they can play at the same time as the normal ones.</span></span>
+            <span class="caps-state" id="bracketState" aria-hidden="true">Off</span>
           </button>
         </div>
 
@@ -2131,8 +2156,21 @@
         </div>
       </div>
 
+      <div id="bvBar" hidden>
+        <div class="seg" id="bvTabs" role="group" aria-label="Previews shown"><button class="speed-pill active" data-bv="both" aria-pressed="true">Both</button><button class="speed-pill" data-bv="main" aria-pressed="false">Normal</button><button class="speed-pill" data-bv="side" aria-pressed="false">Brackets</button></div>
+        <label>Selected clip <select id="bvTrack" title="Which preview the selected clip belongs to">
+          <option value="auto">Follow its ( )</option>
+          <option value="main">Normal</option>
+          <option value="side">Brackets</option>
+        </select></label>
+        <button id="bvSplit" class="btn-sm" type="button" hidden><svg class="i i-sm"><use href="#i-split"/></svg>Move brackets to own clips</button>
+      </div>
+
       <div id="canvasWrap" title="Drag to move the lyrics. Scroll to resize them.">
         <canvas id="cv" width="1080" height="1920" aria-label="Lyric frame preview, 1080 by 1920"></canvas>
+        <canvas id="cv2" width="1080" height="1920" aria-label="Brackets preview, 1080 by 1920"></canvas>
+        <span class="bv-label" id="bvLabelMain">Normal</span>
+        <span class="bv-label" id="bvLabelSide">Brackets</span>
       </div>
 
       <div id="stageBottomBar">
@@ -3810,6 +3848,7 @@
         performerState.baseline = snap.performers ? baseline : null;
         castRev++;
       }
+      if (bracketView.used && !bracketView.on) bracketView.apart = bracketsApart();
       syncActiveClipToEditor();
       updateUndoRedoUI();
       if (window.studioPerformers) window.studioPerformers.onStateReplaced(why);
@@ -3903,6 +3942,7 @@
 
     // Clips may share time only when no performer is in both. Without performers, never.
     function clipsConflict(a, b) {
+      if (bracketLanes() && !sameTrack(a, b)) return false;
       if (!performersOn()) return true;
       const other = clipOwners(b);
       for (const o of clipOwners(a)) if (other.has(o)) return true;
@@ -3911,14 +3951,14 @@
 
     // The nearest edge a clip may be dragged to on each side: [time, index of the clip in the way or -1].
     function clipWallBefore(idx) {
-      if (!performersExist()) return idx > 0 ? [clips[idx - 1].end, idx - 1] : [0, -1];
+      if (!performersExist() && !bracketLanes()) return idx > 0 ? [clips[idx - 1].end, idx - 1] : [0, -1];
       const c = clips[idx];
       let wall = 0, at = -1;
       clips.forEach((o, j) => { if (j !== idx && o.end <= c.start + 0.005 && o.end > wall && clipsConflict(o, c)) { wall = o.end; at = j; } });
       return [wall, at];
     }
     function clipWallAfter(idx) {
-      if (!performersExist()) return idx < clips.length - 1 ? [clips[idx + 1].start, idx + 1] : [audioState.duration, -1];
+      if (!performersExist() && !bracketLanes()) return idx < clips.length - 1 ? [clips[idx + 1].start, idx + 1] : [audioState.duration, -1];
       const c = clips[idx];
       let wall = Math.max(audioState.duration, c.end), at = -1;
       clips.forEach((o, j) => { if (j !== idx && o.start >= c.end - 0.005 && o.start < wall && clipsConflict(o, c)) { wall = o.start; at = j; } });
@@ -3955,7 +3995,10 @@
 
     // Overlapping clips share the clip lane as thinner rows; without overlaps this is the full lane.
     function clipLaneRows(top, h) {
-      if (!performersExist()) return clips.map(() => ({ top, h }));
+      if (!performersExist()) {
+        const side = bracketLanes() ? clips.map(c => trackOf(c) === 'side') : [];
+        return clips.map((c, i) => (side.includes(true) ? { top: top + (side[i] ? h / 2 : 0), h: h / 2 } : { top, h }));
+      }
       const ends = [], row = [];
       clips.map((c, i) => i).sort((a, b) => clips[a].start - clips[b].start).forEach(i => {
         let r = ends.findIndex(e => e <= clips[i].start + 0.005);
@@ -3980,6 +4023,166 @@
     function timingFingerprint() {
       return clips.map(c => `${c.id}|${c.start}|${c.end}|${(c.words || []).map(w => `${w.text}@${w.start}-${w.end}`).join(',')}`);
     }
+
+    /* ============================================================================
+     * 4C. BRACKETS PREVIEW (optional): normal lyrics in one preview, (bracketed) ones in another
+     *
+     * A clip belongs to the brackets when all its words are in ( ), or when clip.track says so.
+     * Such a clip may share time with a normal clip. A clip with both kinds of words stays whole;
+     * each preview then leaves the other kind out. Until this is switched on once, nothing here runs.
+     * ============================================================================ */
+    let bracketView = newBracketView();
+    let trackDrawing = null;       // 'main' or 'side' while only that kind of lyrics is drawn
+    function newBracketView(saved) {
+      const v = saved && typeof saved === 'object' ? saved : {};
+      return { used: !!(v.used || v.on), on: !!v.on, apart: !!v.apart, tab: ['main', 'side'].includes(v.tab) ? v.tab : 'both', out: ['main', 'side', 'one'].includes(v.out) ? v.out : 'two' };
+    }
+    const bracketLanes = () => bracketView.on || bracketView.apart;
+    const bracketViewOn = () => bracketView.on && !document.body.classList.contains('pf-open');
+
+    // For each word: is it inside ( )? A bracket may start or end in a neighbouring clip.
+    function bracketFlags(words) {
+      const opens = w => /^["'“”‘’*\-–—…\[]*[(（]/.test(w), last = (w, re) => { let at = -1; for (const m of w.matchAll(re)) at = m.index; return at; };
+      const first = words.find(w => opens(w) || (/[)）]/.test(w) && !/[(（]/.test(w)));
+      let open = !!first && !opens(first);
+      return words.map(w => {
+        if (opens(w)) open = true;
+        const inside = open, shut = last(w, /[)）]/g);
+        if (shut > -1 && shut > last(w, /[(（]/g)) open = false;
+        return inside;
+      });
+    }
+    const flagCache = new WeakMap();
+    function clipFlags(clip) {
+      const seen = flagCache.get(clip);
+      if (seen && seen.src === clip.src && seen.track === clip.track) return seen;
+      const words = parse(clip.src).flatMap(r => r.words);
+      const flags = clip.track === 'side' || clip.track === 'main' ? words.map(() => clip.track === 'side') : bracketFlags(words);
+      const side = flags.filter(Boolean).length;
+      const made = { src: clip.src, track: clip.track, flags, kind: !words.length ? (clip.track === 'side' ? 'side' : 'main') : !side ? 'main' : side === flags.length ? 'side' : 'mixed' };
+      flagCache.set(clip, made);
+      return made;
+    }
+    const trackOf = clip => clipFlags(clip).kind;
+    const sameTrack = (a, b) => { const x = trackOf(a), y = trackOf(b); return x === y || x === 'mixed' || y === 'mixed'; };
+    const overlaps = (a, b) => a.start < b.end - 0.005 && a.end > b.start + 0.005;
+    const bracketsApart = () => clips.some(a => trackOf(a) === 'side' && clips.some(b => b !== a && trackOf(b) !== 'side' && overlaps(a, b)));
+    const nextOnTrack = idx => clips.findIndex((c, j) => j > idx && (!bracketLanes() || sameTrack(c, clips[idx])));
+
+    // The part of a clip that one preview shows, as a clip of its own. Words keep their exact times.
+    const viewCache = new WeakMap();
+    function clipView(clip, track) {
+      const { kind, flags } = clipFlags(clip);
+      if (kind !== 'mixed') return kind === track ? clip : null;
+      const sig = `${clip.src}|${clip.start}|${clip.end}|${castRev}|${(clip.words || []).map(w => w.start + '-' + w.end).join()}`;
+      let seen = viewCache.get(clip);
+      if (!seen || seen.sig !== sig || seen.style !== clip.style || seen.own !== clip.styleOverride || seen.cast !== clip.cast || seen.fit !== clip.fitWide) viewCache.set(clip, seen = { sig, style: clip.style, own: clip.styleOverride, cast: clip.cast, fit: clip.fitWide });
+      if (seen[track]) return seen[track];
+      const mine = i => flags[i] === (track === 'side');
+      let i = 0;
+      const src = parse(clip.src).map(r => [r.t, r.words.filter(() => mine(i++))]).filter(r => r[1].length).map(r => `${r[0]} ${r[1].join(' ')}`).join('\n');
+      const v = { ...clip, src, words: (clip.words || []).filter((w, k) => mine(k)) };
+      if (Array.isArray(clip.cast) && clip.cast.length === flags.length) v.cast = clip.cast.filter((e, k) => mine(k)); else delete v.cast;
+      return (seen[track] = v);
+    }
+
+    function drawClipLyrics(c, clip, prog, drop = 0) {
+      const st = getEffectiveStyleForClip(clip), { rows, bounds } = placeLyricBlock(c, parse(clip.src), !!clip.fitWide);
+      if (drop) { rows.forEach(r => { r.y += drop; r.base += drop; r.rect.y += drop; }); bounds.y += drop; }
+      drawLyricRows(c, rows, bounds, prog, st, st.lyricMode === 'image' ? getClipLyrImageObj(clip, st) : null);
+    }
+    function paintLyricFrame(c, forcedBg, bgClip, lyrics) {
+      c.save();
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+      drawBackgroundFill(c, forcedBg, bgClip ? getEffectiveStyleForClip(bgClip) : STYLE, bgClip || clips[activeClipIdx]);
+      lyrics();
+      c.restore();
+    }
+    const progAt = (clip, t) => clipSecToWordProg(clip.words, Math.max(0, t - clip.start));
+
+    // One kind of lyrics, at a song time. near: only clips that share time with this one.
+    function trackFrame(c, track, t, forcedBg = null, near = null) {
+      const now = clips.filter(o => t >= o.start && t <= o.end && (!near || o === near || overlaps(o, near)));
+      return paintTrack(c, track, now.map(o => clipView(o, track)).filter(Boolean).map(clip => ({ clip, prog: progAt(clip, t) })), now[0], forcedBg);
+    }
+    // One kind of lyrics with every word shown: those of this clip, or of the clips sung over it.
+    function trackPage(c, track, clip) {
+      return paintTrack(c, track, pageClips(clip).map(o => clipView(o, track)).filter(Boolean).map(o => ({ clip: o, prog: Infinity })), clip, null);
+    }
+    function paintTrack(c, track, items, elseClip, forcedBg) {
+      paintLyricFrame(c, forcedBg, items.length ? items[0].clip : elseClip, () => {
+        trackDrawing = track;
+        try { if (performersOn()) drawPerformerLyrics(c, items); else if (items.length) drawClipLyrics(c, items[0].clip, items[0].prog); } finally { trackDrawing = null; }
+      });
+      return items.length > 0;
+    }
+
+    // Both kinds in one frame: brackets sung over a normal clip go below its lines, or above when
+    // there is no room. The place is the same for as long as the bracket clip lasts.
+    function bracketDrop(c, clip, top, height) {
+      if (!bracketLanes() || trackDrawing || trackOf(clip) !== 'side') return 0;
+      let y0 = Infinity, y1 = -Infinity;
+      clips.forEach(o => {
+        if (o === clip || trackOf(o) === 'side' || !overlaps(o, clip)) return;
+        const block = performersOn() ? performerBlocks(c, o).find(b => b.key === null) : placeLyricBlock(c, parse(o.src), !!o.fitWide);
+        if (!block || !block.rows.length) return;
+        y0 = Math.min(y0, block.rows[0].y);
+        y1 = Math.max(y1, block.rows[block.rows.length - 1].base);
+      });
+      if (y1 === -Infinity) return 0;
+      const space = 72, below = y1 + space, above = y0 - space - height;
+      return (below + height <= H - 120 ? below : above >= 120 ? above : Math.max(0, H - 60 - height)) - top;
+    }
+    function dropOf(c, clip) {
+      const { rows } = placeLyricBlock(c, parse(clip.src), !!clip.fitWide);
+      return rows.length ? bracketDrop(c, clip, rows[0].y, rows[rows.length - 1].base - rows[0].y) : 0;
+    }
+    function bothFrame(c, hits, progOf, forcedBg = null) {
+      const main = hits.find(o => trackOf(o) !== 'side'), side = hits.find(o => trackOf(o) === 'side');
+      paintLyricFrame(c, forcedBg, main || side, () => [main, side].forEach(o => { if (o) drawClipLyrics(c, o, progOf(o), dropOf(c, o)); }));
+    }
+
+    const cv2 = document.getElementById('cv2'), ctx2 = cv2.getContext('2d');
+    // Draws the preview when brackets have their own track. False: the usual drawing does it.
+    function drawBracketViews() {
+      if (!bracketLanes()) return false;
+      const two = bracketViewOn(), manual = previewMode !== 'timeline', act = clips[activeClipIdx];
+      if (!act || (!two && (manual || performersOn()))) return false;
+      const now = mediaAudio.currentTime || 0;
+      const moving = !mediaAudio.paused || (tlDrag && (tlDrag.type === 'scrub' || tlDrag.type === 'word-divider'));
+      const inside = moving || (now - act.start > 0.03 && now <= act.end);
+      if (!two) {
+        if (inside) bothFrame(ctx, clipsAtTime(now), o => progAt(o, now));
+        else bothFrame(ctx, pageClips(act), () => Infinity);
+      } else {
+        [['main', ctx, 'bvLabelMain', 'Normal'], ['side', ctx2, 'bvLabelSide', 'Brackets']].forEach(([track, c, label, name]) => {
+          if (bracketView.tab !== 'both' && bracketView.tab !== track) return;
+          const view = manual ? clipView(act, track) : null;
+          let any = true;
+          if (view) {
+            const at = clipFlags(act).flags.map((f, i) => (f === (track === 'side') ? i : -1)).filter(i => i >= 0), k = at.filter(i => i <= S.prog).length - 1;
+            paintTrack(c, track, [{ clip: view, prog: k < 0 ? 0 : k + Math.min(S.prog - at[k], Math.max(1, S.fade)) }], act, null);
+          } else any = inside && !manual ? trackFrame(c, track, now) : trackPage(c, track, act);
+          const text = any ? name : `${name}, none here`, el = document.getElementById(label);
+          if (el.textContent !== text) el.textContent = text;
+        });
+      }
+      document.getElementById('stageStatusText').textContent = manual ? `Manual preview, ${S.prog.toFixed(2)} words shown`
+        : inside ? `${mediaAudio.paused ? 'Paused' : 'Playing'} at ${now.toFixed(2)} s` : `Clip ${activeClipIdx + 1} (${act.start.toFixed(2)}–${act.end.toFixed(2)} s), full page`;
+      return true;
+    }
+
+    // A video frame with only one kind of lyrics.
+    const frameTrack = track => (c, sec, scope, bgMode, scale) => {
+      const act = clips[activeClipIdx], page = scope === 'page' && act;
+      c.save();
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      c.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+      performerExporting = true;
+      try { trackFrame(c, track, page ? Math.min(act.end, act.start + Math.max(0, sec)) : sec, bgMode === 'green' ? GREEN : null, page || null); } finally { performerExporting = false; c.restore(); }
+    };
 
     /* ---------- Performer typefaces ---------- */
     const PERFORMER_FONTS = [
@@ -4206,6 +4409,7 @@
             if (st.total > availH) { k = availH / st.total; top = 220; st = stackPerformerLines(c, lines, S.gap, k); }
             else top = Math.max(180, maxBottomY - st.total);
           }
+          if (st.rows.length) top += bracketDrop(c, clip, top, st.total);
           shiftRows(st.rows, top, r => {
             const p = r.words.every(w => w.who === r.words[0].who) ? performerById(r.words[0].who) : null;
             const slack = S.maxW - r.w;
@@ -4359,10 +4563,12 @@
     function wordTimesFit(clip, flatWords, clipDur) {
       const ws = clip.words;
       if (!Array.isArray(ws) || !ws.length || ws.length !== flatWords.length) return false;
-      if (Math.abs(ws[0].start) > 0.0005 || Math.abs(ws[ws.length - 1].end - clipDur) > 0.0015) return false;
+      // A clip made by taking brackets out keeps the pauses they left, until its length is changed.
+      const loose = typeof clip.loose === 'number' && Math.abs(clip.loose - clipDur) < 0.0015 && ws[ws.length - 1].end <= clipDur + 0.0015;
+      if (Math.abs(ws[0].start) > 0.0005 || (!loose && Math.abs(ws[ws.length - 1].end - clipDur) > 0.0015)) return false;
       for (let i = 0; i < ws.length; i++) {
         if (ws[i].text !== flatWords[i] || !(ws[i].end > ws[i].start)) return false;
-        if (i && Math.abs(ws[i].start - ws[i - 1].end) > 0.0015) return false;
+        if (i && (loose ? ws[i].start < ws[i - 1].end - 0.0015 : Math.abs(ws[i].start - ws[i - 1].end) > 0.0015)) return false;
       }
       ws.forEach(w => {
         const share = (w.end - w.start) / clipDur;
@@ -4385,7 +4591,7 @@
       }
       if (forceEven) clip.customWordTimings = false;
 
-      if (!forceEven && (clip.customWordTimings || performersExist()) && wordTimesFit(clip, flatWords, clipDur)) return;
+      if (!forceEven && (clip.customWordTimings || performersExist() || bracketLanes()) && wordTimesFit(clip, flatWords, clipDur)) return;
 
       if (!forceEven && Array.isArray(clip.words) && clip.words.length > 0) {
         // Preserve each word's relative weight/ratio when the clip is extended/shortened
@@ -4479,6 +4685,14 @@
       }
 
       const maxSongTime = Math.max(5, audioState.duration, totalDur || 0);
+      if (bracketLanes()) {
+        // Normal clips and bracket clips may share time; within each kind they may not.
+        pushClipsApart(clips.filter(c => trackOf(c) !== 'side'), maxSongTime);
+        pushClipsApart(clips.filter(c => trackOf(c) === 'side'), maxSongTime);
+        resortClipsKeepingActive();
+      } else pushClipsApart(clips, maxSongTime);
+    }
+    function pushClipsApart(clips, maxSongTime) {
       for (let i = 0; i < clips.length; i++) {
         const minStart = (i === 0) ? 0 : clips[i - 1].end;
         const nextCeil = (i < clips.length - 1)
@@ -4753,10 +4967,14 @@
     const refLibrary = [];
 
     function getClipAtTime(t) {
-      if (performersOn()) {
+      if (performersOn() || bracketLanes()) {
         // With overlapping clips, stay on the selected one for as long as it plays.
         const act = clips[activeClipIdx];
         if (act && t >= act.start && t <= act.end) return { clip: act, index: activeClipIdx };
+      }
+      if (bracketLanes()) {
+        const at = clips.findIndex(c => t >= c.start && t <= c.end && !!clipView(c, bracketView.tab === 'side' ? 'side' : 'main'));
+        if (at > -1) return { clip: clips[at], index: at };
       }
       for (let i = 0; i < clips.length; i++) {
         if (t >= clips[i].start && t <= clips[i].end) return { clip: clips[i], index: i };
@@ -4765,7 +4983,10 @@
     }
 
     function draw(overlay = true) {
-      if (previewMode === 'timeline') {
+      if (bracketView.used && window.studioBrackets && document.getElementById('canvasWrap').classList.contains('is-two') !== bracketViewOn()) window.studioBrackets.layout();
+      if (drawBracketViews()) {
+        // both previews are done
+      } else if (previewMode === 'timeline') {
         const now = mediaAudio.currentTime || 0;
         const hit = getClipAtTime(now);
         const isScrubbing = tlDrag && (tlDrag.type === 'scrub' || tlDrag.type === 'word-divider');
@@ -4823,7 +5044,7 @@
         ctx.restore();
       }
 
-      if (overlay && igSafeGuideEnabled) {
+      if (overlay && igSafeGuideEnabled) (bracketViewOn() ? [ctx, ctx2] : [ctx]).forEach(ctx => {
         ctx.save();
         ctx.strokeStyle = 'rgba(243, 241, 236, 0.6)';
         ctx.lineWidth = 2;
@@ -4837,7 +5058,7 @@
         ctx.fillText('Instagram header area, 210 px', 80, 185);
         ctx.fillText('Instagram reply bar area, 220 px', 80, H - 180);
         ctx.restore();
-      }
+      });
     }
 
     /* ============================================================================
@@ -5041,6 +5262,7 @@
 
         container.appendChild(card);
       });
+      if (bracketView.used && window.studioBrackets) window.studioBrackets.list();
     }
 
     /* ============================================================================
@@ -5586,8 +5808,8 @@
         const movedClip = /^clip-/.test(tlDrag.type);
         tlDrag = null;
         collisionLineSec = null;
-        // With performers a clip can be dragged past another one; keep the list in song order.
-        if (movedClip && performersExist() && resortClipsKeepingActive()) syncActiveClipToEditor();
+        // With performers or brackets a clip can be dragged past another one; keep the list in song order.
+        if (movedClip && (performersExist() || bracketLanes()) && resortClipsKeepingActive()) syncActiveClipToEditor();
         renderTimelineCanvas();
       }
     }
@@ -5639,11 +5861,12 @@
       };
       if (c.fitWide) newClip.fitWide = true;
       if (castHalves) newClip.cast = castHalves[1];
+      if (c.track) newClip.track = c.track;
       syncClipWordSubClips(newClip, true);
 
       clips.splice(idx + 1, 0, newClip);
       activeClipIdx = idx + 1;
-      if (performersExist()) resortClipsKeepingActive();
+      if (performersExist() || bracketLanes()) resortClipsKeepingActive();
       syncActiveClipToEditor();
     }
 
@@ -5657,10 +5880,11 @@
       const cur = clips[activeClipIdx];
       if (!cur) return;
 
-      if (activeClipIdx < clips.length - 1) {
+      const nextIdx = nextOnTrack(activeClipIdx);
+      if (nextIdx > -1) {
         const prev = cur;
-        const next = clips[activeClipIdx + 1];
-        const nextNextStart = clipWallAfter(activeClipIdx + 1)[0];
+        const next = clips[nextIdx];
+        const nextNextStart = clipWallAfter(nextIdx)[0];
 
         const minStamp = prev.start + MIN_CLIP_DUR;
         const maxStamp = Math.max(minStamp, nextNextStart - MIN_CLIP_DUR);
@@ -5720,7 +5944,7 @@
       if (!clips.length) return;
       pushUndoState();
       let cursor = 0;
-      const groups = performersExist() ? overlapGroups() : [];
+      const groups = performersExist() || bracketLanes() ? overlapGroups() : [];
       if (groups.some(g => g.length > 1)) {
         // Performers who sing together keep their overlap: each group of clips moves as one.
         groups.forEach(g => {
@@ -5750,12 +5974,13 @@
     }
 
     function insertNewNonOverlappingClip(duplicateCurrent = false) {
+      if (!duplicateCurrent && window.studioBrackets && window.studioBrackets.addClip()) return;
       pushUndoState();
       const cur = clips[activeClipIdx];
       const templateSrc = duplicateCurrent && cur ? cur.src : "4 NEW LYRIC\n5 LINE";
 
-      const newCast = () => (performersExist() && duplicateCurrent && cur ? { cast: copyCast(castOf(cur)) } : {});
-      const free = performersExist() ? freeSpaceAfter(activeClipIdx) : null;
+      const newCast = () => ({ ...(performersExist() && duplicateCurrent && cur ? { cast: copyCast(castOf(cur)) } : {}), ...(duplicateCurrent && cur && cur.track ? { track: cur.track } : {}) });
+      const free = performersExist() || bracketLanes() ? freeSpaceAfter(activeClipIdx) : null;
       const afterActiveStart = free ? free[0] : cur ? cur.end : 0;
       const nextWall = free ? free[1] : (activeClipIdx < clips.length - 1) ? clips[activeClipIdx + 1].start : audioState.duration;
       const gapAvailable = nextWall - afterActiveStart;
@@ -6106,13 +6331,18 @@
       if (scope === 'page') {
         const actClip = clips[activeClipIdx];
         const actStyle = getEffectiveStyleForClip(actClip);
-        if (previewMode === 'timeline' && actClip) {
+        if (bracketLanes() && actClip && !performersOn()) {
+          const t = Math.min(actClip.end, actClip.start + Math.max(0, sec));
+          bothFrame(c, pageClips(actClip).filter(o => t >= o.start && t <= o.end), o => progAt(o, t), forcedBg);
+        } else if (previewMode === 'timeline' && actClip) {
           render(c, 0, parse(actClip.src), actClip.words, Math.max(0, sec), forcedBg, actStyle, actClip);
         } else {
           render(c, sec * S.speed, RUNS, null, null, forcedBg, actStyle, actClip);
         }
       } else if (performersOn()) {
         renderSongFrame(c, sec, forcedBg);
+      } else if (bracketLanes()) {
+        bothFrame(c, clipsAtTime(sec), o => progAt(o, sec), forcedBg);
       } else {
         const hit = getClipAtTime(sec);
         if (hit) {
@@ -6255,6 +6485,7 @@
     let busy = false;
     async function exportMP4() {
       if (busy) return;
+      if (bracketView.on && bracketView.out !== 'one') return window.studioBrackets.exportTracks();
       const btn = document.getElementById('mp4'), st = document.getElementById('mp4s');
       const s = exportSettings();
       const say = t => { st.textContent = t; };
@@ -6732,6 +6963,7 @@
     }
 
     attachCanvasDragToMove(cv);
+    attachCanvasDragToMove(cv2);
     attachCanvasDragToMove(document.getElementById('lyrExtPreviewCv'));
 
     const moveCanvasDrag = (clientX, clientY) => {
@@ -6828,6 +7060,7 @@
     };
 
     document.getElementById('png').onclick = () => {
+      if (bracketViewOn()) { window.studioBrackets.savePng(); return; }
       draw(false);
       cv.toBlob(b => {
         const a = document.createElement('a');
@@ -7589,6 +7822,7 @@
           autoSaveEnabled
         },
         ...(plainWords ? { plainWords } : {}),
+        ...(bracketView.used ? { bracketView: { ...bracketView } } : {}),
         clips: serializedClips,
         ...(performersExist() ? { performers: serializePerformerState(includeHeavyMedia) } : {}),
         activeClipIdx,
@@ -7716,6 +7950,8 @@
 
       if (Array.isArray(state.clips) && state.clips.length) {
         clips = state.clips;
+        bracketView = newBracketView(state.bracketView);
+        if (window.studioBrackets) window.studioBrackets.sync();
         // Performers come back before the clips are checked, so singers who overlap keep their times.
         // A project without them opens as a single-performer song.
         performerState = normalizePerformerState(state.performers);
@@ -7723,7 +7959,7 @@
         castRev++;
         projectExtras = {};
         const known = buildCompleteWindowState(false);
-        Object.keys(state).forEach(k => { if (!(k in known) && k !== 'performers') projectExtras[k] = state[k]; });
+        Object.keys(state).forEach(k => { if (!(k in known) && k !== 'performers' && k !== 'bracketView') projectExtras[k] = state[k]; });
         enforceNonOverlappingClips(audioState.duration);
       }
       if (typeof state.activeClipIdx === 'number') {
@@ -7909,6 +8145,8 @@
         });
       });
       entries.sort((a, b) => a.t - b.t);
+      const lrcSide = e => bracketFlags(e.text.split(/\s+/)).every(Boolean);
+      const sungOver = !bracketView.on && entries.some((e, i) => i && e.text && entries[i - 1].text && e.t - entries[i - 1].t < MIN_CLIP_DUR && lrcSide(e) !== lrcSide(entries[i - 1]));
       if (!entries.some(e => e.text)) {
         showToast(`No timed lyric lines found in ${fileName}`);
         return false;
@@ -7918,7 +8156,7 @@
       const newClips = [];
       entries.forEach((e, i) => {
         if (!e.text) return;
-        const next = entries[i + 1];
+        const next = bracketView.on ? entries.slice(i + 1).find(n => !n.text || lrcSide(n) === lrcSide(e)) : entries[i + 1];
         let end = next ? next.t : e.t + 3;
         if (end - e.t < MIN_CLIP_DUR) end = e.t + MIN_CLIP_DUR;
         const parts = e.text.split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean);
@@ -7951,7 +8189,7 @@
       previewMode = 'timeline';
       document.getElementById('previewModeSelect').value = 'timeline';
       syncActiveClipToEditor();
-      showToast(`Imported ${clips.length} timed clips from ${fileName}`);
+      showToast(sungOver ? 'Some (bracket) lines start together with a normal line. Turn on Brackets preview and import again to keep both times.' : `Imported ${clips.length} timed clips from ${fileName}`);
       return true;
     }
 
@@ -8209,6 +8447,7 @@
           ['Sizes 1 to 5', 'Each line has a size: 1 = 60 px, 2 = 90 px, 3 = 120 px, 4 = 150 px, 5 = 240 px, matching Instagram story type.', 'In the source text a line reads like "5 LOVE" for size 5.'],
           ['Add line, Shuffle tiers', 'Add line appends a line to the selected clip. Shuffle tiers gives each line a random size for a quick variation.', 'Shuffle is undoable, so try a few.'],
           ['Auto Separate Pages', 'Suggests a new page for each performer, hook and phrase, and a size from 1 to 5 for every line. Check the preview, click between words to add a page break, join pages or change a size, then apply.', 'Words never move in time. To start from raw lyrics, choose it under Split into clips by in Paste lyrics.'],
+          ['Brackets preview', 'Shows the normal lyrics in one preview and the (bracketed) ones in a second preview. Their clips can then overlap, for words sung at the same time.', 'Drag a bracket clip on the lower half of the clip lane to set when it appears. Export makes two videos of the same length, or one with both.'],
           ['ALL CAPS', 'Turns the letters on every page into capitals at once. Click it again to bring your original letters back.', 'Timing, sizes and performers stay as they are. A line that gets too wide for the screen is drawn as large as fits.'],
           ['Pack clips', 'Removes every gap so each clip starts where the previous one ends.', 'Also available as Close gaps in the timeline toolbar.']
         ]
@@ -10273,12 +10512,16 @@
       if (!cvEl || !canvasWrap) return;
       const r = canvasWrap.getBoundingClientRect();
       if (r.width < 20 || r.height < 20) return;
-      let h = r.height;
+      const two = canvasWrap.classList.contains('is-two'), room = two && canvasWrap.dataset.show === 'both' ? (r.width - 18) / 2 : r.width;
+      let h = r.height - (two ? 24 : 0);
       let w = h * 9 / 16;
-      if (w > r.width) { w = r.width; h = w * 16 / 9; }
-      cvEl.style.width = Math.floor(w) + 'px';
-      cvEl.style.height = Math.floor(h) + 'px';
+      if (w > room) { w = room; h = w * 16 / 9; }
+      [cvEl, cv2].forEach(c => {
+        c.style.width = Math.floor(w) + 'px';
+        c.style.height = Math.floor(h) + 'px';
+      });
     }
+    window.fitStageCanvas = fitStageCanvas;
     if (window.ResizeObserver) new ResizeObserver(fitStageCanvas).observe(canvasWrap);
     addEventListener('resize', fitStageCanvas);
     fitStageCanvas();
@@ -10512,6 +10755,7 @@
       ['Clips', 'Paste lyrics and auto-tier…', [], 'i-wand', press('openPasteModalBtn'), 'import text sizes'],
       ['Clips', 'Auto Separate Pages…', [], 'i-split', () => window.studioPages.open(), 'split paginate performer hook chorus size smart break'],
       ['Clips', 'ALL CAPS on every page, on or off', [], 'i-type', () => window.studioCaps.toggle(), 'capital letters uppercase lowercase case caps'],
+      ['Clips', 'Brackets preview, on or off', [], 'i-tabs', () => window.studioBrackets.toggle(), 'second preview two previews parentheses ad-lib adlib backing overlap same time'],
       ['Clips', 'Add a line to the clip', [], 'i-plus', press('addLineInPageBtn'), 'row'],
       ['Clips', 'Shuffle line sizes', [], 'i-shuffle', press('randomTiersInPageBtn'), 'tiers random'],
       ['Clips', 'Load the reference song', [], 'i-music', press('loadAll6StoryBtn'), 'demo sample story example'],
@@ -16350,6 +16594,174 @@
       // One performer's lyrics: readable on the background, and unlike the other singers.
       forPerformer: p => { const g = smartGradients.lyrics({ under: backgroundColours(STYLE, null), avoid: performerState.list.filter(q => q !== p).map(q => (q.own && q.style ? lyricColours(q.style, null)[0] : null)).filter(x => x && smartGradients.look(x).C > 0.04).map(smartGradients.hueOf) }); if (g) keep(null, g); return g; }
     };
+  })();
+  </script>
+  <script>
+  /* ============================================================================
+   * BRACKETS PREVIEW: the controls
+   * ============================================================================ */
+  (() => {
+    const $ = id => document.getElementById(id);
+    const mixed = () => clips.filter(c => trackOf(c) === 'mixed');
+    const ms = v => Math.round(v * 1000) / 1000;
+    const blocked = () => { if (busy) showToast('A video is being exported. Wait until it is done.'); return busy; };
+
+    function layout() {
+      const on = bracketViewOn(), tab = bracketView.tab, wrap = $('canvasWrap');
+      $('bvBar').hidden = !on;
+      wrap.classList.toggle('is-two', on);
+      wrap.dataset.show = on ? tab : 'main';
+      window.fitStageCanvas && window.fitStageCanvas();
+    }
+    function sync() {
+      const on = bracketView.on, n = mixed().length, act = clips[activeClipIdx];
+      layout();
+      $('bracketBtn').setAttribute('aria-pressed', on);
+      $('bracketState').textContent = on ? 'On' : 'Off';
+      $('bvOutRow').hidden = !on;
+      $('bvOut').value = bracketView.out;
+      $('bvTabs').querySelectorAll('button').forEach(b => { const me = b.dataset.bv === bracketView.tab; b.classList.toggle('active', me); b.setAttribute('aria-pressed', me); });
+      $('bvSplit').hidden = !n;
+      $('bvSplit').title = `${n} clip${n === 1 ? ' has' : 's have'} both normal and bracketed words. This moves the brackets to clips of their own, at the same times.`;
+      $('bvTrack').value = act && act.track === 'side' ? 'side' : act && act.track === 'main' ? 'main' : 'auto';
+    }
+    // Tags the clip cards and leaves out the ones the chosen tab does not show.
+    function list() {
+      sync();
+      if (!bracketView.on) return;
+      [...$('pagesListContainer').children].forEach((card, i) => {
+        const kind = clips[i] && trackOf(clips[i]);
+        if (!kind) return;
+        card.hidden = bracketView.tab !== 'both' && kind !== 'mixed' && kind !== bracketView.tab && i !== activeClipIdx;
+        if (kind !== 'main') card.querySelector('.pc-dur').insertAdjacentHTML('beforebegin', `<span class="clip-override-tag">${kind === 'side' ? 'Brackets' : 'Both'}</span>`);
+      });
+    }
+    function refresh() {
+      resortClipsKeepingActive();
+      syncActiveClipToEditor();
+      if (performersExist() && window.studioPerformers) window.studioPerformers.onClipsReplaced();
+      scheduleAutoSave();
+    }
+
+    function toggle() {
+      if (blocked()) return;
+      bracketView.on = !bracketView.on;
+      bracketView.used = true;
+      bracketView.apart = !bracketView.on && bracketsApart();
+      refresh();
+      const any = clips.some(c => trackOf(c) !== 'main');
+      showToast(!bracketView.on ? (bracketView.apart ? 'Back to one preview. Brackets sung over a normal line show below it.' : 'Back to one preview.')
+        : any ? 'Normal lyrics on the left, (brackets) on the right. Their clips can now overlap.' : 'No (brackets) in these lyrics yet. Put words in ( ), or set a clip to Brackets.');
+    }
+
+    function choose(tab) {
+      bracketView.tab = tab;
+      const act = clips[activeClipIdx];
+      if (tab !== 'both' && act && !clipView(act, tab)) {
+        const mid = c => Math.abs(c.start - act.start), near = clips.filter(c => clipView(c, tab)).sort((a, b) => mid(a) - mid(b))[0];
+        if (near) activeClipIdx = clips.indexOf(near);
+      }
+      syncActiveClipToEditor();
+      scheduleAutoSave();
+    }
+
+    // Words move to a second clip at exactly the times they have now.
+    function separate() {
+      if (blocked()) return;
+      const from = mixed();
+      if (!from.length) return;
+      pushUndoState();
+      from.forEach((clip, n) => {
+        if (performersExist()) castOf(clip);
+        if (!clip.words || clip.words.length !== clipFlags(clip).flags.length) syncClipWordSubClips(clip);
+        const made = ['main', 'side'].map(track => {
+          const v = clipView(clip, track), lead = v.words[0].start, start = ms(clip.start + lead), end = Math.max(ms(start + MIN_CLIP_DUR), clip.end);
+          const c = { ...v, start, end, loose: ms(end - start), customWordTimings: true, words: v.words.map(w => ({ ...w, start: ms(w.start - lead), end: ms(w.end - lead) })), style: clip.style ? cloneStyleObj(clip.style) : clip.style };
+          if (track === 'side') { c.id = `c_${Date.now()}_b${n}`; c.track = 'side'; c.refCode = null; delete c.hardBreak; if (c.cast) c.cast = copyCast(c.cast); }
+          updateClipWordWeights(c);
+          return c;
+        });
+        clips.splice(clips.indexOf(clip), 1, ...made);
+      });
+      castRev++;
+      refresh();
+      showToast(`${from.length} bracket part${from.length === 1 ? '' : 's'} moved to ${from.length === 1 ? 'its' : 'their'} own clip${from.length === 1 ? '' : 's'}. Drag them on the timeline to change when they appear.`);
+    }
+
+    function setTrack(value) {
+      const clip = clips[activeClipIdx];
+      if (!clip) return;
+      const trial = { ...clip, track: value === 'auto' ? undefined : value };
+      if (clips.some(o => o !== clip && overlaps(o, clip) && !sameTrack(o, clip) && sameTrack(o, trial))) {
+        showToast('Another clip there is already in that preview. Move this clip first.');
+        sync();
+        return;
+      }
+      pushUndoState();
+      if (value === 'auto') delete clip.track; else clip.track = value;
+      refresh();
+    }
+
+    // "Add" while the Brackets tab is open: a bracket clip at the playhead.
+    function addClip() {
+      if (!bracketViewOn() || bracketView.tab !== 'side') return false;
+      const side = clips.filter(c => trackOf(c) !== 'main').sort((a, b) => a.start - b.start), now = mediaAudio.currentTime || 0;
+      let start = now;
+      side.forEach(c => { if (start > c.start - 0.3 && start < c.end) start = c.end; });
+      const next = side.find(c => c.start >= start), room = (next ? next.start : audioState.duration) - start;
+      if (room < 0.3) { showToast('No room for a bracket here. Move the playhead to a free spot.'); return true; }
+      pushUndoState();
+      const nc = { id: 'c_' + Date.now(), src: '3 (NEW LYRIC)', start: Number(start.toFixed(2)), end: Number((start + Math.min(2, room)).toFixed(2)), refCode: null, words: [], track: 'side', styleOverride: false, style: applyStyleToAll ? null : cloneStyleObj(STYLE) };
+      syncClipWordSubClips(nc, true);
+      clips.push(nc);
+      activeClipIdx = clips.length - 1;
+      refresh();
+      return true;
+    }
+
+    async function exportTracks() {
+      if (busy) return;
+      const jobs = [['main', 'normal'], ['side', 'brackets']].filter(([t]) => (bracketView.out === 'two' || bracketView.out === t) && clips.some(c => clipView(c, t)));
+      if (!jobs.length) { showToast(bracketView.out === 'side' ? 'There are no brackets to export.' : 'There are no normal lyrics to export.'); return; }
+      const s = exportSettings(), say = t => { $('mp4s').textContent = t; };
+      if (!mediaAudio.paused) mediaAudio.pause();
+      busy = true; $('mp4').disabled = true;
+      try {
+        await performersReady(true);
+        const v = await planVideo(s);
+        let size = 0;
+        for (let i = 0; i < jobs.length; i++) {
+          const [track, name] = jobs[i];
+          const out = await encodeVideo(s, v, frameTrack(track), (text, part) => say(jobs.length > 1 ? `Encoding ${name}, video ${i + 1} of ${jobs.length}… ${Math.round((i + part) / jobs.length * 100)}%` : text), undefined, restQuick);
+          size += out.blob.size;
+          downloadBlob(out.blob, `instalyrics-${name}-${s.scope}-${v.w}x${v.h}-${v.fps}fps-${s.bitrateMbps}mbps.${out.ext}`);
+        }
+        say(`Saved ${jobs.length} video${jobs.length > 1 ? 's' : ''}, ${(size / 1e6).toFixed(1)} MB, ${v.w}×${v.h} at ${v.fps} fps`);
+        showToast(jobs.length > 1 ? 'Exported two videos of the same length: normal and brackets.' : `Exported the ${jobs[0][1]} video.${bracketView.out === 'two' ? ' There are no other lyrics for a second one.' : ''}`);
+      } catch (e) {
+        say('Export failed: ' + (e && e.message || e));
+        showToast('Export failed. Try 30 or 60 fps at 1080 × 1920, then export again.');
+      } finally {
+        busy = false;
+        performerExporting = false;
+        $('mp4').disabled = false;
+        draw();
+      }
+    }
+
+    function savePng() {
+      draw(false);
+      const shots = [['main', cv, 'normal'], ['side', cv2, 'brackets']].filter(x => bracketView.tab === 'both' || bracketView.tab === x[0]);
+      Promise.all(shots.map(([, c, name]) => new Promise(r => c.toBlob(b => { downloadBlob(b, `lyrics-frame-${name}-1080x1920.png`); r(); })))).then(() => draw());
+    }
+
+    $('bracketBtn').addEventListener('click', toggle);
+    $('bvTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.bv); });
+    $('bvSplit').addEventListener('click', separate);
+    $('bvTrack').addEventListener('change', e => setTrack(e.target.value));
+    $('bvOut').addEventListener('change', e => { bracketView.out = e.target.value; scheduleAutoSave(); });
+    window.studioBrackets = { toggle, choose, separate, addClip, exportTracks, savePng, layout, sync, list };
+    sync();
   })();
   </script>
 </body>
